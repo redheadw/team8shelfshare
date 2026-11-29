@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: "%s | ShelfShare",
   },
   description:
-    "Borrow what you need. Share what you have. A neighborhood lending library for Maple Grove.",
+    "Borrow what you need. Share what you have. A neighborhood lending library for Lake Valley.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

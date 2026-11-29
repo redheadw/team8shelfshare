@@ -1,4 +1,3 @@
-
 import { Suspense } from "react";
 import { signIn } from "@/auth";
 import { AuthError } from "next-auth";
@@ -85,10 +84,7 @@ async function LoginForm({ searchParams }: LoginPageProps) {
 
       <p className="mt-6 text-center">
         New to ShelfShare?{" "}
-        <a
-          href="/register"
-          className="font-semibold text-green-700 underline"
-        >
+        <a href="/register" className="font-semibold text-green-700 underline">
           Create an account
         </a>
       </p>
@@ -97,15 +93,9 @@ async function LoginForm({ searchParams }: LoginPageProps) {
 }
 
 // Suspense allows Next.js to handle dynamic search parameters.
-export default function LoginPage({
-  searchParams,
-}: LoginPageProps) {
+export default function LoginPage({ searchParams }: LoginPageProps) {
   return (
-    <Suspense
-      fallback={
-        <p className="p-8">Loading login...</p>
-      }
-    >
+    <Suspense fallback={<p className="p-8">Loading login...</p>}>
       <LoginForm searchParams={searchParams} />
     </Suspense>
   );
