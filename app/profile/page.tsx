@@ -1,4 +1,3 @@
-
 import { Suspense } from "react";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
@@ -43,25 +42,17 @@ async function ProfileContent() {
       </p>
 
       <div className="mt-8 rounded-xl border p-6 shadow-sm">
-        <h2 className="text-xl font-semibold">
-          Resident Information
-        </h2>
+        <h2 className="text-xl font-semibold">Resident Information</h2>
 
         <p className="mt-2 text-sm text-gray-500">
-          Your name and email come from your signed-in account.
-          You can update your About Me section below.
+          Your name and email come from your signed-in account. You can update
+          your About Me section below.
         </p>
 
-        <form
-          action={updateProfileBio}
-          className="mt-6 space-y-5"
-        >
+        <form action={updateProfileBio} className="mt-6 space-y-5">
           {/* Full Name */}
           <div>
-            <label
-              htmlFor="name"
-              className="block font-medium"
-            >
+            <label htmlFor="name" className="block font-medium">
               Full Name
             </label>
 
@@ -77,10 +68,7 @@ async function ProfileContent() {
 
           {/* Email */}
           <div>
-            <label
-              htmlFor="email"
-              className="block font-medium"
-            >
+            <label htmlFor="email" className="block font-medium">
               Email
             </label>
 
@@ -96,10 +84,7 @@ async function ProfileContent() {
 
           {/* Neighborhood */}
           <div>
-            <label
-              htmlFor="neighborhood"
-              className="block font-medium"
-            >
+            <label htmlFor="neighborhood" className="block font-medium">
               Neighborhood
             </label>
 
@@ -115,10 +100,7 @@ async function ProfileContent() {
 
           {/* Editable Bio */}
           <div>
-            <label
-              htmlFor="bio"
-              className="block font-medium"
-            >
+            <label htmlFor="bio" className="block font-medium">
               About Me
             </label>
 
@@ -156,9 +138,7 @@ export default function ProfilePage() {
     <Suspense
       fallback={
         <main className="mx-auto max-w-2xl px-6 py-12">
-          <p className="text-gray-600">
-            Loading your ShelfShare profile...
-          </p>
+          <p className="text-gray-600">Loading your ShelfShare profile...</p>
         </main>
       }
     >
