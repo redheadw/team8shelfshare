@@ -14,10 +14,23 @@ async function LoginForm({ searchParams }: LoginPageProps) {
   async function login(formData: FormData) {
     "use server";
 
+    // Required fields: stop before signIn if either one is missing or blank.
+    const email = formData.get("email");
+    const password = formData.get("password");
+
+    if (
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      !email.trim() ||
+      !password
+    ) {
+      redirect("/login?error=missing");
+    }
+
     try {
       await signIn("credentials", {
-        email: formData.get("email"),
-        password: formData.get("password"),
+        email: email.trim(),
+        password,
         redirectTo: "/profile",
       });
     } catch (error) {
@@ -31,11 +44,9 @@ async function LoginForm({ searchParams }: LoginPageProps) {
 
   return (
     <main className="mx-auto max-w-md px-6 py-12">
-      <h1 className="text-3xl font-bold text-green-700">
-        Welcome to ShelfShare
-      </h1>
+      <h1 className="text-3xl font-bold text-brand">Welcome to ShelfShare</h1>
 
-      <p className="mt-3 text-gray-600">
+      <p className="mt-3 text-muted">
         Sign in to share and borrow items in Lake Valley.
       </p>
 
@@ -50,7 +61,7 @@ async function LoginForm({ searchParams }: LoginPageProps) {
             type="email"
             autoComplete="email"
             required
-            className="mt-2 w-full rounded-lg border p-3"
+            className="mt-2 w-full rounded-lg border border-stone-500 p-3"
           />
         </div>
 
@@ -64,19 +75,21 @@ async function LoginForm({ searchParams }: LoginPageProps) {
             type="password"
             autoComplete="current-password"
             required
-            className="mt-2 w-full rounded-lg border p-3"
+            className="mt-2 w-full rounded-lg border border-stone-500 p-3"
           />
         </div>
 
         {error && (
-          <p role="alert" className="text-red-600">
-            Invalid email or password.
+          <p role="alert" className="text-red-700">
+            {error === "missing"
+              ? "Enter your email and password."
+              : "Invalid email or password."}
           </p>
         )}
 
         <button
           type="submit"
-          className="w-full rounded-lg bg-green-700 p-3 font-semibold text-white hover:bg-green-800"
+          className="w-full rounded-lg bg-brand p-3 font-semibold text-white hover:bg-brand-dark"
         >
           Sign In
         </button>
@@ -84,7 +97,7 @@ async function LoginForm({ searchParams }: LoginPageProps) {
 
       <p className="mt-6 text-center">
         New to ShelfShare?{" "}
-        <a href="/register" className="font-semibold text-green-700 underline">
+        <a href="/register" className="font-semibold text-brand underline">
           Create an account
         </a>
       </p>

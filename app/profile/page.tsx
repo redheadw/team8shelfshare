@@ -33,18 +33,16 @@ async function ProfileContent() {
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-12">
-      <h1 className="text-3xl font-bold text-green-700">
-        My ShelfShare Profile
-      </h1>
+      <h1 className="text-3xl font-bold text-brand">My ShelfShare Profile</h1>
 
-      <p className="mt-3 text-gray-600">
+      <p className="mt-3 text-muted">
         Manage your Lake Valley community profile.
       </p>
 
-      <div className="mt-8 rounded-xl border p-6 shadow-sm">
+      <div className="mt-8 rounded-xl border border-line bg-white p-6 shadow-sm">
         <h2 className="text-xl font-semibold">Resident Information</h2>
 
-        <p className="mt-2 text-sm text-gray-500">
+        <p className="mt-2 text-sm text-muted">
           Your name and email come from your signed-in account. You can update
           your About Me section below.
         </p>
@@ -62,7 +60,7 @@ async function ProfileContent() {
               type="text"
               value={session.user.name ?? ""}
               readOnly
-              className="mt-2 w-full rounded-lg border p-3"
+              className="mt-2 w-full rounded-lg border border-stone-500 p-3"
             />
           </div>
 
@@ -78,7 +76,7 @@ async function ProfileContent() {
               type="email"
               value={session.user.email ?? ""}
               readOnly
-              className="mt-2 w-full rounded-lg border p-3"
+              className="mt-2 w-full rounded-lg border border-stone-500 p-3"
             />
           </div>
 
@@ -94,7 +92,7 @@ async function ProfileContent() {
               type="text"
               value={neighborhood}
               readOnly
-              className="mt-2 w-full rounded-lg border p-3"
+              className="mt-2 w-full rounded-lg border border-stone-500 p-3"
             />
           </div>
 
@@ -111,18 +109,16 @@ async function ProfileContent() {
               defaultValue={bio}
               maxLength={500}
               placeholder="Tell your neighbors a little about yourself..."
-              className="mt-2 w-full rounded-lg border p-3 focus:border-green-700 focus:outline-none"
+              className="mt-2 w-full rounded-lg border border-stone-500 p-3 focus:border-brand focus:outline-none"
             />
 
-            <p className="mt-1 text-sm text-gray-500">
-              Maximum 500 characters.
-            </p>
+            <p className="mt-1 text-sm text-muted">Maximum 500 characters.</p>
           </div>
 
           {/* Save Button */}
           <button
             type="submit"
-            className="w-full rounded-lg bg-green-700 p-3 font-semibold text-white hover:bg-green-800"
+            className="w-full rounded-lg bg-brand p-3 font-semibold text-white hover:bg-brand-dark"
           >
             Save Profile
           </button>
@@ -138,7 +134,7 @@ export default function ProfilePage() {
     <Suspense
       fallback={
         <main className="mx-auto max-w-2xl px-6 py-12">
-          <p className="text-gray-600">Loading your ShelfShare profile...</p>
+          <p className="text-muted">Loading your ShelfShare profile...</p>
         </main>
       }
     >
