@@ -1,76 +1,68 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
+import type { NewRegistration } from "@/lib/types";
+import { validateRegistration } from "@/lib/validate-registration";
 
+// POST /api/register → create a member account
+// Body: { name, email, password }
 export async function POST(request: Request) {
+  let body: Partial<Record<keyof NewRegistration, unknown>>;
   try {
-    const body = await request.json();
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Request body must be JSON." },
+      { status: 400 },
+    );
+  }
 
-    const { name, email, password, neighborhood } = body;
+  // 400: one or more fields are missing or invalid.
+  const result = validateRegistration(body ?? {});
+  if (!result.ok) {
+    return NextResponse.json(
+      {
+        error: "Please fix the highlighted fields.",
+        fieldErrors: result.errors,
+      },
+      { status: 400 },
+    );
+  }
 
-    if (
-      typeof name !== "string" ||
-      typeof email !== "string" ||
-      typeof password !== "string" ||
-      typeof neighborhood !== "string"
-    ) {
-      return NextResponse.json(
-        { error: "Invalid registration information." },
-        { status: 400 },
-      );
-    }
+  const { name, email, password } = result.data;
 
-    const cleanName = name.trim();
-    const cleanEmail = email.trim().toLowerCase();
-    const cleanNeighborhood = neighborhood.trim();
-
-    if (
-      !cleanName ||
-      !cleanEmail ||
-      !cleanNeighborhood ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) ||
-      password.length < 8 ||
-      password.length > 128
-    ) {
-      return NextResponse.json(
-        { error: "Please provide valid registration information." },
-        { status: 400 },
-      );
-    }
-
+  try {
     const passwordHash = await hashPassword(password);
 
-    const result = await sql`
-      INSERT INTO users (name, email, password_hash, neighborhood)
-      VALUES (
-        ${cleanName},
-        ${cleanEmail},
-        ${passwordHash},
-        ${cleanNeighborhood}
-      )
+    // neighborhood is left out on purpose: the column defaults to 'Lake Valley'.
+    const rows = await sql`
+      INSERT INTO users (name, email, password_hash)
+      VALUES (${name}, ${email}, ${passwordHash})
       ON CONFLICT (email) DO NOTHING
-      RETURNING id, name, email, neighborhood
+      RETURNING id
     `;
 
-    if (result.length === 0) {
+    // 409: no row was inserted because the email is already registered.
+    if (rows.length === 0) {
       return NextResponse.json(
-        { error: "An account with this email already exists." },
+        {
+          error: "Please fix the highlighted fields.",
+          fieldErrors: {
+            email: "An account with this email already exists. Try signing in.",
+          },
+        },
         { status: 409 },
       );
     }
 
     return NextResponse.json(
-      {
-        message: "Account created successfully.",
-        user: result[0],
-      },
+      { message: "Account created successfully." },
       { status: 201 },
     );
   } catch (error) {
     console.error("Registration failed:", error);
-
     return NextResponse.json(
-      { error: "Unable to create account." },
+      { error: "Unable to create account. Please try again." },
       { status: 500 },
     );
   }
