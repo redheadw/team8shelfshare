@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { getCategories } from "@/lib/items";
 import { createListing } from "@/app/dashboard/lending/actions";
 import ImageUploadField from "@/components/ImageUploadField";
+import ListingForm from "@/components/ListingForm";
 
 async function NewListingForm() {
   await connection();
@@ -25,11 +26,11 @@ async function NewListingForm() {
           href="/dashboard/lending"
           className="text-sm font-semibold text-[#047857] hover:text-[#065F46]"
         >
-          ← Back to My Listings
+          ← Back to My Items
         </Link>
 
         <h1 className="mt-4 text-3xl font-bold text-[#065F46]">
-          Create Listing
+          Create Item
         </h1>
 
         <p className="mt-2 text-[#57534E]">
@@ -37,7 +38,7 @@ async function NewListingForm() {
         </p>
       </div>
 
-      <form
+      <ListingForm
         action={createListing}
         className="space-y-6 rounded-xl border border-[#E7E5E4] bg-white p-6 shadow-sm"
       >
@@ -158,10 +159,10 @@ async function NewListingForm() {
             type="submit"
             className="rounded-lg bg-[#047857] px-5 py-3 font-semibold text-white hover:bg-[#065F46]"
           >
-            Create Listing
+            Create Item
           </button>
         </div>
-      </form>
+      </ListingForm>
     </div>
   );
 }

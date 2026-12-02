@@ -5,7 +5,7 @@ import { createItem, updateItem, deleteItem, getItemById } from "@/lib/items";
 import type { CreateItemData, ItemCondition } from "@/lib/types";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { deleteListingImage } from "@/lib/blob";
+import { deleteListingImage, validateListingImageUrl } from "@/lib/blob";
 
 export async function createListing(formData: FormData) {
   // Verify that the resident is signed in.
@@ -73,17 +73,19 @@ export async function createListing(formData: FormData) {
   const imageUrl = imageUrlValue.trim();
 
   try {
-    const parsedUrl = new URL(imageUrl);
+    validateListingImageUrl(imageUrl, session.user.id);
+  } catch (error) {
+    console.error("Listing image validation failed:", error);
 
-    if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
-      throw new Error("Invalid image URL protocol.");
-    }
-  } catch {
-    throw new Error("Please provide a valid image URL.");
+    throw new Error("Please upload a valid image belonging to your account.");
   }
 
   // Read the item's availability.
   const isAvailableValue = formData.get("isAvailable");
+
+  if (isAvailableValue !== "true" && isAvailableValue !== "false") {
+    throw new Error("Please select a valid availability option.");
+  }
 
   const isAvailable = isAvailableValue === "true";
 
@@ -177,29 +179,28 @@ export async function updateListing(id: string, formData: FormData) {
   // Read and validate the image URL.
   const imageUrlValue = formData.get("imageUrl");
 
-  if (imageUrlValue !== null && typeof imageUrlValue !== "string") {
+  if (typeof imageUrlValue !== "string") {
     throw new Error("Invalid image URL.");
   }
 
-  const imageUrl =
-    imageUrlValue === null
-      ? currentItem.imageUrl
-      : imageUrlValue.trim() || null;
+  const imageUrl = imageUrlValue.trim();
 
-  if (imageUrl) {
-    try {
-      const parsedUrl = new URL(imageUrl);
+  if (!imageUrl) {
+    throw new Error("Please upload an image for your listing.");
+  }
 
-      if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
-        throw new Error("Invalid image URL protocol.");
-      }
-    } catch {
-      throw new Error("Please provide a valid image URL.");
-    }
+  try {
+    validateListingImageUrl(imageUrl, session.user.id);
+  } catch {
+    throw new Error("Please upload a valid image belonging to your account.");
   }
 
   // Read the item's availability.
   const isAvailableValue = formData.get("isAvailable");
+
+  if (isAvailableValue !== "true" && isAvailableValue !== "false") {
+    throw new Error("Please select a valid availability option.");
+  }
 
   const isAvailable = isAvailableValue === "true";
 
@@ -225,7 +226,7 @@ export async function updateListing(id: string, formData: FormData) {
   // Delete the previous image if it was replaced or removed.
   if (currentItem.imageUrl && currentItem.imageUrl !== updatedItem.imageUrl) {
     try {
-      await deleteListingImage(currentItem.imageUrl);
+      await deleteListingImage(currentItem.imageUrl, session.user.id);
     } catch (error) {
       console.error("Unable to delete the previous listing image:", error);
     }
@@ -270,7 +271,7 @@ export async function deleteListing(id: string) {
   // Delete the listing image from Blob.
   if (currentItem.imageUrl) {
     try {
-      await deleteListingImage(currentItem.imageUrl);
+      await deleteListingImage(currentItem.imageUrl, session.user.id);
     } catch (error) {
       console.error("Unable to delete the listing image:", error);
     }

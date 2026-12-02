@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
@@ -17,7 +16,7 @@ export async function POST(request: Request) {
     ) {
       return NextResponse.json(
         { error: "Invalid registration information." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -35,7 +34,7 @@ export async function POST(request: Request) {
     ) {
       return NextResponse.json(
         { error: "Please provide valid registration information." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -56,7 +55,7 @@ export async function POST(request: Request) {
     if (result.length === 0) {
       return NextResponse.json(
         { error: "An account with this email already exists." },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
@@ -65,14 +64,14 @@ export async function POST(request: Request) {
         message: "Account created successfully.",
         user: result[0],
       },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error) {
     console.error("Registration failed:", error);
 
     return NextResponse.json(
       { error: "Unable to create account." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

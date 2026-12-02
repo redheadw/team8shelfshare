@@ -2,6 +2,7 @@
 
 import { upload } from "@vercel/blob/client";
 import { useEffect, useRef, useState } from "react";
+import { useListingFormUploadState } from "@/components/ListingForm";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
@@ -23,9 +24,10 @@ export default function ImageUploadField({
   const [error, setError] = useState("");
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const uploadState = useListingFormUploadState();
 
   useEffect(() => {
-    if (!previewUrl) return;
+    if (!previewUrl?.startsWith("blob:")) return;
 
     return () => {
       URL.revokeObjectURL(previewUrl);
@@ -42,20 +44,19 @@ export default function ImageUploadField({
 
     if (!ALLOWED_TYPES.includes(file.type)) {
       setError("Please select a JPG, PNG, or WebP image.");
-      setPreviewUrl(null);
       input.value = "";
       return;
     }
 
     if (file.size > MAX_FILE_SIZE) {
       setError("The image must not exceed 5 MB.");
-      setPreviewUrl(null);
       input.value = "";
       return;
     }
 
     setPreviewUrl(URL.createObjectURL(file));
     setIsUploading(true);
+    uploadState?.setIsUploading(true);
 
     try {
       const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
@@ -67,13 +68,17 @@ export default function ImageUploadField({
       });
 
       setImageUrl(blob.url);
+      setPreviewUrl(blob.url);
     } catch (uploadError) {
       console.error("Image upload failed:", uploadError);
       setError("Unable to upload the image. Please try again.");
-      setPreviewUrl(null);
+
+      // Keep the previous image if this is an edit form.
+      setPreviewUrl(imageUrl || null);
       input.value = "";
     } finally {
       setIsUploading(false);
+      uploadState?.setIsUploading(false);
     }
   }
 

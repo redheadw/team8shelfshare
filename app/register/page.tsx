@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -10,9 +9,7 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(
-    event: React.FormEvent<HTMLFormElement>
-  ) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setLoading(true);
@@ -52,13 +49,10 @@ export default function RegisterPage() {
 
   return (
     <main className="mx-auto max-w-md px-6 py-12">
-      <h1 className="text-3xl font-bold text-green-700">
-        Join ShelfShare
-      </h1>
+      <h1 className="text-3xl font-bold text-green-700">Join ShelfShare</h1>
 
       <p className="mt-3 text-gray-600">
-        Create an account to share and borrow items
-        in Lake Valley.
+        Create an account to share and borrow items in Lake Valley.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-5">
@@ -129,10 +123,7 @@ export default function RegisterPage() {
 
       <p className="mt-6 text-center">
         Already have an account?{" "}
-        <Link
-          href="/login"
-          className="font-semibold text-green-700 underline"
-        >
+        <Link href="/login" className="font-semibold text-green-700 underline">
           Sign In
         </Link>
       </p>

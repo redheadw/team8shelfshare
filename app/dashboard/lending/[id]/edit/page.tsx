@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { getCategories, getItemById } from "@/lib/items";
 import { updateListing } from "@/app/dashboard/lending/actions";
 import ImageUploadField from "@/components/ImageUploadField";
+import ListingForm from "@/components/ListingForm";
 
 interface EditListingPageProps {
   params: Promise<{ id: string }>;
@@ -42,17 +43,17 @@ async function EditListingForm({
           href="/dashboard/lending"
           className="text-sm font-semibold text-[#047857] hover:text-[#065F46]"
         >
-          ← Back to My Listings
+          ← Back to My Items
         </Link>
 
-        <h1 className="mt-4 text-3xl font-bold text-[#065F46]">Edit Listing</h1>
+        <h1 className="mt-4 text-3xl font-bold text-[#065F46]">Edit Item</h1>
 
         <p className="mt-2 text-[#57534E]">
           Update the details of the item you share with your neighbors.
         </p>
       </div>
 
-      <form
+      <ListingForm
         action={updateListingWithId}
         className="space-y-6 rounded-xl border border-[#E7E5E4] bg-white p-6 shadow-sm"
       >
@@ -134,6 +135,7 @@ async function EditListingForm({
         <ImageUploadField
           userId={session.user.id}
           initialImageUrl={item.imageUrl}
+          required
         />
 
         <div>
@@ -170,7 +172,7 @@ async function EditListingForm({
             Save Changes
           </button>
         </div>
-      </form>
+      </ListingForm>
     </div>
   );
 }

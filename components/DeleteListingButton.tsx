@@ -14,7 +14,7 @@ export default function DeleteListingButton({ id }: DeleteListingButtonProps) {
     return (
       <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3">
         <p className="text-sm text-red-800">
-          Are you sure you want to delete this listing?
+          Are you sure you want to delete this Item?
         </p>
 
         <div className="mt-3 flex gap-2">
@@ -45,7 +45,7 @@ export default function DeleteListingButton({ id }: DeleteListingButtonProps) {
       onClick={() => setIsConfirming(true)}
       className="mt-3 rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
     >
-      Delete listing
+      Delete Item
     </button>
   );
 }
