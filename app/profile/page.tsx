@@ -4,6 +4,13 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { sql } from "@/lib/db";
 import { updateProfileBio } from "./actions";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "My Profile",
+  description:
+    "View your ShelfShare account details and tell your Lake Valley neighbors about yourself.",
+};
 
 // Display the signed-in resident's profile.
 async function ProfileContent() {

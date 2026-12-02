@@ -2,10 +2,17 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 
 // Runs before matching requests reach a page. Visitors without a valid
-// session are sent to /login. Pages still check auth themselves. This is a fast first check.
+// session are sent to /login, with the page they wanted saved in callbackUrl.
+// Pages still check auth themselves; this is a fast first check.
 export const proxy = auth((request) => {
   if (!request.auth?.user?.id) {
-    return NextResponse.redirect(new URL("/login", request.nextUrl));
+    // Remember the page they wanted, so login can send them back to it.
+    const loginUrl = new URL("/login", request.nextUrl);
+    loginUrl.searchParams.set(
+      "callbackUrl",
+      request.nextUrl.pathname + request.nextUrl.search,
+    );
+    return NextResponse.redirect(loginUrl);
   }
 });
 

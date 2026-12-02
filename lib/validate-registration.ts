@@ -47,7 +47,7 @@ export function validateRegistration(
   } else if (password.length < MIN_PASSWORD_LENGTH) {
     errors.password = `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
   } else if (new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES) {
-    errors.password = "Password is too long. Use 72 characters or fewer.";
+    errors.password = "Password is too long. Please choose a shorter password.";
   }
 
   if (Object.keys(errors).length > 0) {

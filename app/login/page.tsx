@@ -2,14 +2,50 @@ import { Suspense } from "react";
 import { signIn } from "@/auth";
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Sign In",
+  description:
+    "Sign in to ShelfShare to borrow and lend items with your Lake Valley neighbors.",
+};
 
 type LoginPageProps = {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{
+    error?: string;
+    callbackUrl?: string | string[];
+  }>;
 };
+
+const DEFAULT_REDIRECT = "/profile";
+
+// Where to go after signing in. Only paths on this site are allowed
+// ("/dashboard/requests"), never another website ("https://evil.example",
+// "//evil.example", or "/\evil.example"), so a crafted login link can't
+// send someone to a fake page after they sign in.
+function getSafeRedirect(callbackUrl: string | string[] | undefined): string {
+  if (
+    typeof callbackUrl === "string" &&
+    callbackUrl.startsWith("/") &&
+    !callbackUrl.startsWith("//") &&
+    !callbackUrl.startsWith("/\\")
+  ) {
+    return callbackUrl;
+  }
+
+  return DEFAULT_REDIRECT;
+}
+
+// The login URL with an error code, keeping the destination for the next try.
+function loginUrlWithError(error: string, redirectTo: string): string {
+  const params = new URLSearchParams({ error, callbackUrl: redirectTo });
+  return `/login?${params.toString()}`;
+}
 
 // Login form reads the URL parameters inside Suspense.
 async function LoginForm({ searchParams }: LoginPageProps) {
-  const { error } = await searchParams;
+  const { error, callbackUrl } = await searchParams;
+  const redirectTo = getSafeRedirect(callbackUrl);
 
   async function login(formData: FormData) {
     "use server";
@@ -24,18 +60,18 @@ async function LoginForm({ searchParams }: LoginPageProps) {
       !email.trim() ||
       !password
     ) {
-      redirect("/login?error=missing");
+      redirect(loginUrlWithError("missing", redirectTo));
     }
 
     try {
       await signIn("credentials", {
         email: email.trim(),
         password,
-        redirectTo: "/profile",
+        redirectTo,
       });
     } catch (error) {
       if (error instanceof AuthError) {
-        redirect("/login?error=invalid");
+        redirect(loginUrlWithError("invalid", redirectTo));
       }
 
       throw error;
