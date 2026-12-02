@@ -111,3 +111,162 @@ export async function createBorrowRequest(
   `;
   return created as BorrowRequest;
 }
+
+// ---------- Owner side (issue #6): approve, decline, mark returned ----------
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// A request for one of the owner's items, with who asked for it.
+export interface OwnerRequest extends BorrowRequest {
+  itemTitle: string;
+  borrowerName: string;
+}
+
+export type Decision = "approve" | "decline" | "return";
+
+/** Requests for items the user owns: pending first, then newest first. */
+export async function getRequestsForOwner(
+  ownerId: string,
+): Promise<OwnerRequest[]> {
+  const rows = await sql`
+    SELECT ${REQUEST_COLUMNS}, i.title AS "itemTitle", b.name AS "borrowerName"
+    FROM borrow_requests r
+    JOIN items i ON i.id = r.item_id
+    JOIN users b ON b.id = r.borrower_id
+    WHERE i.owner_id = ${ownerId}
+      AND i.deleted_at IS NULL
+    ORDER BY (r.status = 'pending') DESC, r.created_at DESC
+  `;
+  return rows as OwnerRequest[];
+}
+
+/**
+ * Approves, declines, or marks a request returned for the item's owner.
+ * Every UPDATE includes `i.owner_id = ownerId`, so nobody else can change a
+ * decision, even with a hand-made request. Each decision is a single SQL
+ * statement, so its changes happen together or not at all.
+ * Throws BorrowRequestError (404 or 409) when nothing could be changed.
+ */
+export async function decideBorrowRequest(
+  ownerId: string,
+  requestId: string,
+  decision: Decision,
+): Promise<{ autoDeclined: number }> {
+  if (!UUID_PATTERN.test(requestId)) {
+    throw new BorrowRequestError("That request doesn't exist.", 404);
+  }
+
+  let changed = 0;
+  let autoDeclined = 0;
+
+  if (decision === "approve") {
+    // Approve this request, mark the item lent out, and decline the other
+    // pending requests for it (the item can only be with one borrower).
+    const [result] = await sql`
+      WITH approved AS (
+        UPDATE borrow_requests r
+        SET status = 'approved', updated_at = now()
+        FROM items i
+        WHERE r.id = ${requestId}
+          AND i.id = r.item_id
+          AND i.owner_id = ${ownerId}
+          AND i.deleted_at IS NULL
+          AND i.is_available
+          AND r.status = 'pending'
+        RETURNING r.id, r.item_id
+      ),
+      lent AS (
+        UPDATE items i
+        SET is_available = false, updated_at = now()
+        FROM approved a
+        WHERE i.id = a.item_id
+        RETURNING i.id
+      ),
+      others AS (
+        UPDATE borrow_requests r
+        SET status = 'declined', updated_at = now()
+        FROM approved a
+        WHERE r.item_id = a.item_id
+          AND r.id <> a.id
+          AND r.status = 'pending'
+        RETURNING r.id
+      )
+      SELECT
+        (SELECT count(*) FROM approved)::int AS changed,
+        (SELECT count(*) FROM lent)::int AS lent,
+        (SELECT count(*) FROM others)::int AS "autoDeclined"
+    `;
+    changed = result.changed;
+    autoDeclined = result.autoDeclined;
+  } else if (decision === "decline") {
+    const rows = await sql`
+      UPDATE borrow_requests r
+      SET status = 'declined', updated_at = now()
+      FROM items i
+      WHERE r.id = ${requestId}
+        AND i.id = r.item_id
+        AND i.owner_id = ${ownerId}
+        AND r.status = 'pending'
+      RETURNING r.id
+    `;
+    changed = rows.length;
+  } else {
+    // The item came back: close the request and make the item available again.
+    const [result] = await sql`
+      WITH returned AS (
+        UPDATE borrow_requests r
+        SET status = 'returned', updated_at = now()
+        FROM items i
+        WHERE r.id = ${requestId}
+          AND i.id = r.item_id
+          AND i.owner_id = ${ownerId}
+          AND r.status = 'approved'
+        RETURNING r.item_id
+      ),
+      freed AS (
+        UPDATE items i
+        SET is_available = true, updated_at = now()
+        FROM returned t
+        WHERE i.id = t.item_id
+        RETURNING i.id
+      )
+      SELECT
+        (SELECT count(*) FROM returned)::int AS changed,
+        (SELECT count(*) FROM freed)::int AS freed
+    `;
+    changed = result.changed;
+  }
+
+  if (changed === 0) {
+    throw await explainNoChange(ownerId, requestId);
+  }
+  return { autoDeclined };
+}
+
+// Works out why a decision changed nothing, for a helpful error message.
+async function explainNoChange(
+  ownerId: string,
+  requestId: string,
+): Promise<BorrowRequestError> {
+  const [row] = await sql`
+    SELECT r.status, i.is_available AS "isAvailable"
+    FROM borrow_requests r
+    JOIN items i ON i.id = r.item_id
+    WHERE r.id = ${requestId} AND i.owner_id = ${ownerId}
+  `;
+
+  // Not found and "not your item" get the same answer, so the error doesn't
+  // reveal which requests exist on other people's items.
+  if (!row) return new BorrowRequestError("That request doesn't exist.", 404);
+  if (row.status === "pending" && !row.isAvailable) {
+    return new BorrowRequestError(
+      "That item is already lent out. Mark it returned before approving another request.",
+      409,
+    );
+  }
+  return new BorrowRequestError(
+    `This request was already ${row.status}. Refresh to see the latest.`,
+    409,
+  );
+}
