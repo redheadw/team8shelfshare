@@ -70,14 +70,15 @@ export interface NewBorrowRequest {
   message?: string;
 }
 
-// Field-level validation errors.
-export type FieldErrors = Partial<
-  Record<keyof NewBorrowRequest, string>
->;
+// Field-level validation errors, e.g. { dueDate: "Due date must be..." }.
+export type FieldErrors = Partial<Record<keyof NewBorrowRequest, string>>;
 
+// What the register form sends to POST /api/register.
+export interface NewRegistration {
+  name: string;
+  email: string;
+  password: string;
+}
 
-
-
-// Shared ShelfShare types.
-// Fields use camelCase; the database uses snake_case,
-// and SQL queries rename columns with AS "camelCase".
+// Field-level registration errors, e.g. { email: "Enter a valid email..." }.
+export type RegistrationErrors = Partial<Record<keyof NewRegistration, string>>;
