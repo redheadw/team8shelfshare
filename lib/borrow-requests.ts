@@ -163,16 +163,34 @@ export async function decideBorrowRequest(
   if (decision === "approve") {
     // Approve this request, mark the item lent out, and decline the other
     // pending requests for it (the item can only be with one borrower).
+    //
+    // `target` locks the item row first (FOR UPDATE OF i). If two approvals
+    // for the same item arrive together, the second waits here until the
+    // first finishes, then re-checks is_available, finds it false, and
+    // changes nothing. Locking the item before any request row also avoids
+    // a deadlock between the two. NOT EXISTS keeps a second loan from
+    // starting if the owner marks a lent item available again (#15).
     const [result] = await sql`
-      WITH approved AS (
-        UPDATE borrow_requests r
-        SET status = 'approved', updated_at = now()
-        FROM items i
+      WITH target AS (
+        SELECT r.id
+        FROM borrow_requests r
+        JOIN items i ON i.id = r.item_id
         WHERE r.id = ${requestId}
-          AND i.id = r.item_id
           AND i.owner_id = ${ownerId}
           AND i.deleted_at IS NULL
           AND i.is_available
+          AND r.status = 'pending'
+          AND NOT EXISTS (
+            SELECT 1 FROM borrow_requests loan
+            WHERE loan.item_id = i.id AND loan.status = 'approved'
+          )
+        FOR UPDATE OF i
+      ),
+      approved AS (
+        UPDATE borrow_requests r
+        SET status = 'approved', updated_at = now()
+        FROM target t
+        WHERE r.id = t.id
           AND r.status = 'pending'
         RETURNING r.id, r.item_id
       ),
@@ -250,7 +268,14 @@ async function explainNoChange(
   requestId: string,
 ): Promise<BorrowRequestError> {
   const [row] = await sql`
-    SELECT r.status, i.is_available AS "isAvailable"
+    SELECT
+      r.status,
+      i.is_available AS "isAvailable",
+      i.deleted_at IS NOT NULL AS "isDeleted",
+      EXISTS (
+        SELECT 1 FROM borrow_requests loan
+        WHERE loan.item_id = i.id AND loan.status = 'approved'
+      ) AS "onLoan"
     FROM borrow_requests r
     JOIN items i ON i.id = r.item_id
     WHERE r.id = ${requestId} AND i.owner_id = ${ownerId}
@@ -259,11 +284,23 @@ async function explainNoChange(
   // Not found and "not your item" get the same answer, so the error doesn't
   // reveal which requests exist on other people's items.
   if (!row) return new BorrowRequestError("That request doesn't exist.", 404);
-  if (row.status === "pending" && !row.isAvailable) {
-    return new BorrowRequestError(
-      "That item is already lent out. Mark it returned before approving another request.",
-      409,
-    );
+  if (row.status === "pending") {
+    // An item can be unavailable for more than one reason, so say which.
+    if (row.isDeleted) {
+      return new BorrowRequestError("That item has been removed.", 409);
+    }
+    if (row.onLoan) {
+      return new BorrowRequestError(
+        "That item is already lent out. Mark it returned before approving another request.",
+        409,
+      );
+    }
+    if (!row.isAvailable) {
+      return new BorrowRequestError(
+        "That item is marked unavailable right now.",
+        409,
+      );
+    }
   }
   return new BorrowRequestError(
     `This request was already ${row.status}. Refresh to see the latest.`,
