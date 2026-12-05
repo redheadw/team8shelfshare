@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import Header from "@/components/Header";
 import type { HeaderUser } from "@/components/AuthLinks";
 import { signOutAction } from "@/lib/auth-actions";
+import { addDueReminders, getUnreadCount } from "@/lib/notifications";
 
 // Reads the signed-in user on each request and passes them to the Header.
 // The layout must render this inside <Suspense>, because reading the
@@ -18,5 +19,26 @@ export default async function SessionHeader() {
     ? { name: session.user.name, email: session.user.email }
     : null;
 
-  return <Header user={user} signOutAction={signOutAction} />;
+  const userId = session?.user?.id;
+  const unreadCount = userId ? await countUnread(userId) : 0;
+
+  return (
+    <Header
+      user={user}
+      signOutAction={signOutAction}
+      unreadCount={unreadCount}
+    />
+  );
+}
+
+// Adds any due-date reminders first, so they're included in the count.
+// A failure shouldn't break the header on every page, so fall back to 0.
+async function countUnread(userId: string): Promise<number> {
+  try {
+    await addDueReminders(userId);
+    return await getUnreadCount(userId);
+  } catch (error) {
+    console.error("Unread notification count failed:", error);
+    return 0;
+  }
 }

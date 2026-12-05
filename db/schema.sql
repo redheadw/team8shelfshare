@@ -58,3 +58,22 @@ CREATE TABLE IF NOT EXISTS borrow_requests (
   updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
   CHECK (due_date >= start_date)
 );
+
+-- In-app notifications (issue #7). Each row says who should be told, about
+-- which borrow request, and what happened. The text is built when it's shown,
+-- so names and titles always match the current data.
+CREATE TABLE IF NOT EXISTS notifications (
+  id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id    UUID        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  request_id UUID        NOT NULL REFERENCES borrow_requests(id) ON DELETE CASCADE,
+  type       VARCHAR(30) NOT NULL
+             CHECK (type IN ('request_received', 'request_approved',
+                             'request_declined', 'due_soon', 'due_today', 'overdue')),
+  read_at    TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (request_id, type)
+);
+
+-- The notifications page lists one user's notifications, newest first.
+CREATE INDEX IF NOT EXISTS notifications_user_created_idx
+  ON notifications (user_id, created_at DESC);
