@@ -48,3 +48,26 @@ export interface NewRegistration {
 
 // Field-level registration errors, e.g. { email: "Enter a valid email..." }.
 export type RegistrationErrors = Partial<Record<keyof NewRegistration, string>>;
+
+// The kinds of notification. Must match the CHECK list in db/schema.sql.
+export type NotificationType =
+  | "request_received"
+  | "request_approved"
+  | "request_declined"
+  | "due_soon"
+  | "due_today"
+  | "overdue";
+
+// A notification plus the request details its message is built from.
+// Named UserNotification because browsers already have a global Notification.
+export interface UserNotification {
+  id: string;
+  type: NotificationType;
+  isRead: boolean;
+  createdAt: Date;
+  itemTitle: string;
+  borrowerName: string;
+  ownerName: string;
+  startDate: string; // "YYYY-MM-DD"
+  dueDate: string; // "YYYY-MM-DD"
+}

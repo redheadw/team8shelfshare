@@ -16,10 +16,19 @@ const signedInLinks: NavLink[] = [
 interface HeaderProps {
   user?: HeaderUser | null;
   signOutAction?: () => Promise<void>;
+  unreadCount?: number;
 }
 
-export default function Header({ user = null, signOutAction }: HeaderProps) {
-  const links = user ? signedInLinks : publicLinks;
+export default function Header({
+  user = null,
+  signOutAction,
+  unreadCount = 0,
+}: HeaderProps) {
+  const notificationsLink: NavLink = {
+    href: "/dashboard/notifications",
+    label: unreadCount > 0 ? `Notifications (${unreadCount})` : "Notifications",
+  };
+  const links = user ? [...signedInLinks, notificationsLink] : publicLinks;
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
