@@ -4,7 +4,7 @@ import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getCategories } from "@/lib/items";
-import { createListing } from "@/app/dashboard/lending/actions";
+import { createListingWithState } from "@/app/dashboard/lending/actions";
 import ImageUploadField from "@/components/ImageUploadField";
 import ListingForm from "@/components/ListingForm";
 
@@ -39,7 +39,7 @@ async function NewListingForm() {
       </div>
 
       <ListingForm
-        action={createListing}
+        action={createListingWithState}
         className="space-y-6 rounded-xl border border-[#E7E5E4] bg-white p-6 shadow-sm"
       >
         <div>
@@ -50,7 +50,7 @@ async function NewListingForm() {
             id="title"
             name="title"
             type="text"
-            maxLength={150}
+            maxLength={120}
             required
             className="mt-2 w-full rounded-lg border border-[#E7E5E4] p-3 focus:outline-2 focus:outline-[#047857]"
             placeholder="Example: Electric drill"

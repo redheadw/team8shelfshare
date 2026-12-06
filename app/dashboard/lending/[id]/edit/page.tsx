@@ -4,7 +4,7 @@ import { auth } from "@/auth";
 import { redirect, notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getCategories, getItemById } from "@/lib/items";
-import { updateListing } from "@/app/dashboard/lending/actions";
+import { updateListingWithState } from "@/app/dashboard/lending/actions";
 import ImageUploadField from "@/components/ImageUploadField";
 import ListingForm from "@/components/ListingForm";
 
@@ -34,7 +34,7 @@ async function EditListingForm({
   }
 
   const categories = await getCategories();
-  const updateListingWithId = updateListing.bind(null, item.id);
+  const updateListingWithId = updateListingWithState.bind(null, item.id);
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -65,7 +65,7 @@ async function EditListingForm({
             id="title"
             name="title"
             type="text"
-            maxLength={150}
+            maxLength={120}
             required
             defaultValue={item.title}
             className="mt-2 w-full rounded-lg border border-[#E7E5E4] p-3 focus:outline-2 focus:outline-[#047857]"
