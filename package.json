@@ -1,3 +1,4 @@
+
 {
   "name": "team8shelfshare",
   "version": "0.1.0",
@@ -31,5 +32,10 @@
     "prettier": "^3.9.10",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "@vercel/cli-config@0.3.1": {
+      "zod": "4.6.7"
+    }
   }
 }
