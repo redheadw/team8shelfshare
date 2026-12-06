@@ -98,16 +98,27 @@ export async function createBorrowRequest(
     );
   }
 
+  // Save the request and notify the item's owner in ONE statement, so the
+  // two always happen together: never a request without its notification.
   const [created] = await sql`
-    INSERT INTO borrow_requests AS r (item_id, borrower_id, start_date, due_date, message)
-    VALUES (
-      ${input.itemId},
-      ${borrowerId},
-      ${input.startDate},
-      ${input.dueDate},
-      ${input.message?.trim() || null}
+    WITH r AS (
+      INSERT INTO borrow_requests (item_id, borrower_id, start_date, due_date, message)
+      VALUES (
+        ${input.itemId},
+        ${borrowerId},
+        ${input.startDate},
+        ${input.dueDate},
+        ${input.message?.trim() || null}
+      )
+      RETURNING *
+    ),
+    notify_owner AS (
+      INSERT INTO notifications (user_id, request_id, type)
+      SELECT i.owner_id, r.id, 'request_received'
+      FROM r
+      JOIN items i ON i.id = r.item_id
     )
-    RETURNING ${REQUEST_COLUMNS}
+    SELECT ${REQUEST_COLUMNS} FROM r
   `;
   return created as BorrowRequest;
 }
@@ -192,7 +203,7 @@ export async function decideBorrowRequest(
         FROM target t
         WHERE r.id = t.id
           AND r.status = 'pending'
-        RETURNING r.id, r.item_id
+        RETURNING r.id, r.item_id, r.borrower_id
       ),
       lent AS (
         UPDATE items i
@@ -208,7 +219,18 @@ export async function decideBorrowRequest(
         WHERE r.item_id = a.item_id
           AND r.id <> a.id
           AND r.status = 'pending'
-        RETURNING r.id
+        RETURNING r.id, r.borrower_id
+      ),
+      -- Tell the approved borrower, and everyone whose request was auto-declined.
+      notify_approved AS (
+        INSERT INTO notifications (user_id, request_id, type)
+        SELECT a.borrower_id, a.id, 'request_approved'
+        FROM approved a
+      ),
+      notify_auto_declined AS (
+        INSERT INTO notifications (user_id, request_id, type)
+        SELECT o.borrower_id, o.id, 'request_declined'
+        FROM others o
       )
       SELECT
         (SELECT count(*) FROM approved)::int AS changed,
@@ -218,15 +240,24 @@ export async function decideBorrowRequest(
     changed = result.changed;
     autoDeclined = result.autoDeclined;
   } else if (decision === "decline") {
+    // Decline the request and tell the borrower, in one statement.
     const rows = await sql`
-      UPDATE borrow_requests r
-      SET status = 'declined', updated_at = now()
-      FROM items i
-      WHERE r.id = ${requestId}
-        AND i.id = r.item_id
-        AND i.owner_id = ${ownerId}
-        AND r.status = 'pending'
-      RETURNING r.id
+      WITH declined AS (
+        UPDATE borrow_requests r
+        SET status = 'declined', updated_at = now()
+        FROM items i
+        WHERE r.id = ${requestId}
+          AND i.id = r.item_id
+          AND i.owner_id = ${ownerId}
+          AND r.status = 'pending'
+        RETURNING r.id, r.borrower_id
+      ),
+      notify_borrower AS (
+        INSERT INTO notifications (user_id, request_id, type)
+        SELECT d.borrower_id, d.id, 'request_declined'
+        FROM declined d
+      )
+      SELECT id FROM declined
     `;
     changed = rows.length;
   } else {

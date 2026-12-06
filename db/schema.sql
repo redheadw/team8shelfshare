@@ -1,11 +1,16 @@
+
+-- ShelfShare database schema (PostgreSQL / Neon).
+-- Matches the data model agreed upon by the team.
+-- Safe to re-run for creating missing tables and indexes.
+
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
--- People who lend and borrow (used by the Auth.js register and login code).
+-- People who lend and borrow (used by Auth.js).
 CREATE TABLE IF NOT EXISTS users (
-  id           UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
-  name         VARCHAR(100) NOT NULL,
-  email        VARCHAR(255) NOT NULL UNIQUE,
-  password_hash TEXT        NOT NULL,
+  id            UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+  name          VARCHAR(100) NOT NULL,
+  email         VARCHAR(255) NOT NULL UNIQUE,
+  password_hash TEXT         NOT NULL,
   neighborhood  VARCHAR(100) NOT NULL DEFAULT 'Lake Valley',
   bio           TEXT,
   created_at    TIMESTAMPTZ  NOT NULL DEFAULT now(),
@@ -62,11 +67,21 @@ CREATE INDEX IF NOT EXISTS idx_items_available
   ON items(is_available)
   WHERE deleted_at IS NULL;
 
+-- In-app notifications (issue #7).
+-- Each row identifies the recipient, borrow request, and event.
+-- Message text is built when displayed.
+CREATE TABLE IF NOT EXISTS notifications (
+  id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id    UUID        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  request_id UUID        NOT NULL REFERENCES borrow_requests(id) ON DELETE CASCADE,
+  type       VARCHAR(30) NOT NULL
+             CHECK (type IN ('request_received', 'request_approved',
+                             'request_declined', 'due_soon', 'due_today', 'overdue')),
+  read_at    TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (request_id, type)
+);
 
-
--- ShelfShare database schema (PostgreSQL / Neon)
--- Matches the data model the team agreed on in the Week 03 meeting.
--- Safe to re-run: every table is created only if it does not exist yet.
---
--- users, categories, and items already exist on the shared Neon database.
--- On the shared database, only borrow_requests needs creating.
+-- The notifications page lists one user's notifications, newest first.
+CREATE INDEX IF NOT EXISTS notifications_user_created_idx
+  ON notifications (user_id, created_at DESC);
