@@ -30,15 +30,23 @@ export async function getNotifications(
   return rows as UserNotification[];
 }
 
-/** How many of the user's notifications are unread (for the header link). */
-export async function getUnreadCount(userId: string): Promise<number> {
+/**
+ * How many of the user's notifications are unread (for the header link and
+ * the dashboard).
+ *
+ * Wrapped in React's cache(): the header and the dashboard both call this
+ * while rendering the same request, but the query runs only once and both get
+ * the same number. The cache lasts for one request only, so the count is
+ * fresh on every page load.
+ */
+export const getUnreadCount = cache(async (userId: string): Promise<number> => {
   const [row] = await sql`
     SELECT count(*)::int AS count
     FROM notifications
     WHERE user_id = ${userId} AND read_at IS NULL
   `;
   return row.count as number;
-}
+});
 
 /** Marks every unread notification for this user as read. */
 export async function markAllNotificationsRead(userId: string): Promise<void> {

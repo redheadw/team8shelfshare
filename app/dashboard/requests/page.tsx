@@ -10,6 +10,7 @@ import {
   getRequestsForOwner,
 } from "@/lib/borrow-requests";
 import { getCurrentUserId } from "@/lib/current-user";
+import { formatDate } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "My Borrow Requests",
@@ -196,14 +197,4 @@ function RequestListSkeleton() {
       ))}
     </div>
   );
-}
-
-// "2026-11-21" → "Nov 21, 2026" (parsed as UTC so the day never shifts)
-function formatDate(date: string): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
 }
