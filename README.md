@@ -14,4 +14,4 @@ Deployment: Vercel configuration and production URL.
 
 Testing: Linting, TypeScript validation, production build, and manual testing.
 
-Known Issues and Future Opportunities: Potential enhancements such as user ratings, messaging, and improved search.
+Known Issues and Future Opportunities: Potential enhancements such as user ratings, messaging, request to borrow on the card, and improved search.
