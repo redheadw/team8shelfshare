@@ -10,7 +10,7 @@ ShelfShare is a neighborhood lending library for the Lake Valley community. Neig
 ## Team 8 members
 
 - Gwyn Wright
-- Daniel Rasmuso
+- Daniel Rasmuson
 - Danae De la Cruz Jiménez
 - Emmanuel Nduka Eze
 
@@ -72,19 +72,19 @@ npm install
 
 Create a `.env.local` file in the project root. Never commit it (it is git-ignored).
 
-| Variable                | Purpose                                                                   |
-| ----------------------- | ------------------------------------------------------------------------- |
-| `DATABASE_URL`          | Neon connection string                                                    |
-| `AUTH_SECRET`           | Secret for signing Auth.js sessions. Generate one with `npx auth secret`  |
-| `BLOB_READ_WRITE_TOKEN` | Vercel Blob token, used for image uploads                                 |
-| `BLOB_HOSTNAME`         | Your Blob store's hostname, used to check image URLs before deleting them |
+| Variable                | Purpose                                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`          | Neon connection string                                                                                                   |
+| `AUTH_SECRET`           | Secret for signing Auth.js sessions (read automatically by Auth.js). Generate one with `npx auth secret`                 |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob token for image uploads (read automatically by `@vercel/blob`; Vercel adds it when you connect a Blob store) |
+| `BLOB_HOSTNAME`         | Your Blob store's hostname, used to check image URLs before deleting them                                                |
 
 ### 4. Database
 
 Run these files in the Neon SQL editor, in this order:
 
-1. `db/schema.sql`: creates the tables and indexes (safe to re-run)
-2. `db/seed.sql`: adds the categories and sample data
+1. `db/schema.sql`: creates the `users`, `categories`, `items`, `borrow_requests`, and `notifications` tables and their indexes (safe to re-run)
+2. `db/seed.sql`: adds the categories and sample users and items (the sample users can't sign in; register your own account)
 3. `db/one-active-loan.sql`: makes sure an item can only be on one active loan
 
 ### 5. Run
@@ -94,6 +94,18 @@ npm run dev     # http://localhost:3000
 npm run lint    # ESLint
 npm run build   # production build
 ```
+
+## Testing
+
+Before opening a pull request, run:
+
+```bash
+npm run lint          # ESLint
+npx tsc --noEmit      # TypeScript type check
+npm run build         # production build
+```
+
+Then test the main flows by hand: register and sign in, create and edit a listing, send a borrow request from a second account, approve or decline it as the owner, check notifications, and sign out. Each pull request also gets a Vercel preview deployment to test before merging.
 
 ## Deployment
 
@@ -138,3 +150,5 @@ Owner decisions (approve, decline, mark returned), listing changes, the profile 
 - **"Mark all as read"** has no loading state or error message yet.
 - Some pages (browse, my listings, new listing) still use the default "ShelfShare" title instead of their own page title.
 - Messaging between borrowers and owners would make arranging pickups easier.
+- A "Request to borrow" button on each listing card would save a step (today the request is made from the requests page).
+- Search could be improved, for example with sorting and searching by neighborhood.
