@@ -133,7 +133,7 @@ Owner decisions (approve, decline, mark returned), listing changes, the profile 
 
 ## Accessibility
 
-- All text meets WCAG AA and AAA color contrast (checked with axe on every page; see PR #25).
+- Color contrast: with PR #25, all text meets WCAG AA and AAA (checked with axe on every page). Before it, the brand green and some status badges were below AAA.
 - Every page has a "Skip to main content" link, one `<h1>`, labeled form fields, and error messages announced to screen readers.
 - Lighthouse (mobile) on the home page: Performance 98, Accessibility 100, Best Practices 100, SEO 100.
 
