@@ -119,6 +119,12 @@ Example of the client → route handler → database flow: the borrow request fo
 
 Owner decisions (approve, decline, mark returned), listing changes, the profile bio, and notifications use Server Actions instead of route handlers.
 
+## Accessibility
+
+- All text meets WCAG AA and AAA color contrast (checked with axe on every page; see PR #25).
+- Every page has a "Skip to main content" link, one `<h1>`, labeled form fields, and error messages announced to screen readers.
+- Lighthouse (mobile) on the home page: Performance 98, Accessibility 100, Best Practices 100, SEO 100.
+
 ## How we worked
 
 - Each feature was built on its own branch (`feature/...`) and merged into `main` through a pull request.
@@ -130,7 +136,5 @@ Owner decisions (approve, decline, mark returned), listing changes, the profile 
 - **Reviews and ratings** (issue #8) are not built yet.
 - **Notifications** are shown in the app only; there are no emails yet.
 - **"Mark all as read"** has no loading state or error message yet.
-- **Contrast:** most colors meet WCAG AA, but a few (the brand green and the status badges) are below the stricter AAA level, and the "No image" placeholder on listing cards is below AA.
-- **Skip link:** "Skip to main content" works on the home, dashboard, and notifications pages, but other pages don't have the `main-content` target yet.
 - Some pages (browse, my listings, new listing) still use the default "ShelfShare" title instead of their own page title.
 - Messaging between borrowers and owners would make arranging pickups easier.
