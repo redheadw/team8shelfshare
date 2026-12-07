@@ -1,41 +1,136 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
-### Team 8 members:
+# ShelfShare
+
+**Borrow more. Buy less. Share together.**
+
+ShelfShare is a neighborhood lending library for the Lake Valley community. Neighbors list the things they own but rarely use (tools, outdoor gear, kitchen items, games) and borrow from each other instead of buying.
+
+- **Live site:** https://team8shelfshare.vercel.app
+- **Repository:** https://github.com/redheadw/team8shelfshare
+
+## Team 8 members
+
 - Gwyn Wright
 - Daniel Rasmuso
 - Danae De la Cruz Jiménez
 - Emmanuel Nduka Eze
 
-## Getting Started
+## Features
 
-First, run the development server:
+| Area | What it does | Where |
+| --- | --- | --- |
+| Home | Explains the app, featured categories, how it works | `/` |
+| Browse | Search listings by keyword, filter by category and availability | `/items` |
+| Accounts | Register, sign in, sign out (Auth.js v5, email and password) | `/register`, `/login` |
+| Profile | See your account details and update your bio | `/profile` |
+| Dashboard | Your items, sent and received requests, and notifications at a glance | `/dashboard` |
+| My listings | Create, edit, and soft-delete listings with an image upload | `/dashboard/lending` |
+| Borrow requests | Ask to borrow an item; owners approve, decline, or mark it returned | `/dashboard/requests` |
+| Notifications | Request received, approved, declined, and due-date reminders | `/dashboard/notifications` |
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Signed-out visitors who open a dashboard or profile page are sent to sign in, then returned to the page they wanted.
+
+## Tech stack
+
+- [Next.js 16](https://nextjs.org) (App Router, Server Components, Server Actions, Cache Components)
+- React 19 and TypeScript
+- [Auth.js v5](https://authjs.dev) (`next-auth@beta`) with the Credentials provider and bcrypt password hashes
+- [Neon](https://neon.tech) serverless PostgreSQL (`@neondatabase/serverless`)
+- [Vercel Blob](https://vercel.com/docs/vercel-blob) for listing images
+- Tailwind CSS 4, ESLint, and Prettier
+- Deployed on [Vercel](https://vercel.com)
+
+## Project structure
+
+```
+app/                 Routes (App Router)
+  api/               Route handlers: auth, register, requests, upload
+  dashboard/         Signed-in pages: overview, lending, requests, notifications
+  items/             Browse and search
+components/          Reusable UI (header, footer, listing card, forms, buttons)
+lib/                 Database queries, validation, and shared types
+db/                  SQL: schema.sql, seed.sql, one-active-loan.sql
+auth.ts, auth.config.ts, proxy.ts   Auth.js setup and route protection
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Getting started
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 1. Requirements
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Node.js 20.9 or newer
+- A Neon PostgreSQL database
+- A Vercel Blob store (only needed for image uploads)
 
-## Learn More
+### 2. Install
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+git clone https://github.com/redheadw/team8shelfshare.git
+cd team8shelfshare
+npm install
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 3. Environment variables
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Create a `.env.local` file in the project root. Never commit it (it is git-ignored).
 
-## Deploy on Vercel
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Neon connection string |
+| `AUTH_SECRET` | Secret for signing Auth.js sessions. Generate one with `npx auth secret` |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob token, used for image uploads |
+| `BLOB_HOSTNAME` | Your Blob store's hostname, used to check image URLs before deleting them |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 4. Database
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Run these files in the Neon SQL editor, in this order:
+
+1. `db/schema.sql`: creates the tables and indexes (safe to re-run)
+2. `db/seed.sql`: adds the categories and sample data
+3. `db/one-active-loan.sql`: makes sure an item can only be on one active loan
+
+### 5. Run
+
+```bash
+npm run dev     # http://localhost:3000
+npm run lint    # ESLint
+npm run build   # production build
+```
+
+## Deployment
+
+The app is deployed on Vercel from the `main` branch. Every pull request gets its own preview deployment.
+
+1. Import the GitHub repository in Vercel.
+2. Add the four environment variables above under **Settings → Environment Variables**.
+3. Deploy. Pushing to `main` deploys to production.
+
+## API notes
+
+All route handlers live in `app/api/` and return JSON.
+
+| Method and path | Auth | Body | Responses |
+| --- | --- | --- | --- |
+| `POST /api/register` | None | `{ name, email, password }` | `201` created, `400` invalid input, `409` email already registered |
+| `GET /api/requests` | Signed in | None | `200` the requests you have sent, `401` not signed in |
+| `POST /api/requests` | Signed in | `{ itemId, startDate, dueDate, message? }` | `201` created, `400` invalid input, `401`, `404` item not found, `409` item unavailable or already requested, `422` your own item |
+| `POST /api/upload` | Signed in | Vercel Blob client upload | JPG, PNG, or WebP, up to 5 MB, saved under the signed-in user's folder |
+| `GET/POST /api/auth/*` | None | None | Auth.js sign-in and session endpoints |
+
+Example of the client → route handler → database flow: the borrow request form (`components/BorrowRequestForm.tsx`) sends `POST /api/requests`, which checks the signed-in user, validates the input, and saves the request with Neon (`lib/borrow-requests.ts`).
+
+Owner decisions (approve, decline, mark returned), listing changes, the profile bio, and notifications use Server Actions instead of route handlers.
+
+## How we worked
+
+- Each feature was built on its own branch (`feature/...`) and merged into `main` through a pull request.
+- Every pull request was reviewed by a teammate before merging.
+- Work was tracked on the [project board](https://github.com/users/redheadw/projects/1).
+
+## Known issues and opportunities
+
+- **Reviews and ratings** (issue #8) are not built yet.
+- **Notifications** are shown in the app only; there are no emails yet.
+- **"Mark all as read"** has no loading state or error message yet.
+- **Contrast:** most colors meet WCAG AA, but a few (the brand green and the status badges) are below the stricter AAA level, and the "No image" placeholder on listing cards is below AA.
+- **Skip link:** "Skip to main content" works on the home, dashboard, and notifications pages, but other pages don't have the `main-content` target yet.
+- Some pages (browse, my listings, new listing) still use the default "ShelfShare" title instead of their own page title.
+- Messaging between borrowers and owners would make arranging pickups easier.
