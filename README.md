@@ -16,16 +16,16 @@ ShelfShare is a neighborhood lending library for the Lake Valley community. Neig
 
 ## Features
 
-| Area | What it does | Where |
-| --- | --- | --- |
-| Home | Explains the app, featured categories, how it works | `/` |
-| Browse | Search listings by keyword, filter by category and availability | `/items` |
-| Accounts | Register, sign in, sign out (Auth.js v5, email and password) | `/register`, `/login` |
-| Profile | See your account details and update your bio | `/profile` |
-| Dashboard | Your items, sent and received requests, and notifications at a glance | `/dashboard` |
-| My listings | Create, edit, and soft-delete listings with an image upload | `/dashboard/lending` |
-| Borrow requests | Ask to borrow an item; owners approve, decline, or mark it returned | `/dashboard/requests` |
-| Notifications | Request received, approved, declined, and due-date reminders | `/dashboard/notifications` |
+| Area            | What it does                                                          | Where                      |
+| --------------- | --------------------------------------------------------------------- | -------------------------- |
+| Home            | Explains the app, featured categories, how it works                   | `/`                        |
+| Browse          | Search listings by keyword, filter by category and availability       | `/items`                   |
+| Accounts        | Register, sign in, sign out (Auth.js v5, email and password)          | `/register`, `/login`      |
+| Profile         | See your account details and update your bio                          | `/profile`                 |
+| Dashboard       | Your items, sent and received requests, and notifications at a glance | `/dashboard`               |
+| My listings     | Create, edit, and soft-delete listings with an image upload           | `/dashboard/lending`       |
+| Borrow requests | Ask to borrow an item; owners approve, decline, or mark it returned   | `/dashboard/requests`      |
+| Notifications   | Request received, approved, declined, and due-date reminders          | `/dashboard/notifications` |
 
 Signed-out visitors who open a dashboard or profile page are sent to sign in, then returned to the page they wanted.
 
@@ -72,12 +72,12 @@ npm install
 
 Create a `.env.local` file in the project root. Never commit it (it is git-ignored).
 
-| Variable | Purpose |
-| --- | --- |
-| `DATABASE_URL` | Neon connection string |
-| `AUTH_SECRET` | Secret for signing Auth.js sessions. Generate one with `npx auth secret` |
-| `BLOB_READ_WRITE_TOKEN` | Vercel Blob token, used for image uploads |
-| `BLOB_HOSTNAME` | Your Blob store's hostname, used to check image URLs before deleting them |
+| Variable                | Purpose                                                                   |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `DATABASE_URL`          | Neon connection string                                                    |
+| `AUTH_SECRET`           | Secret for signing Auth.js sessions. Generate one with `npx auth secret`  |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob token, used for image uploads                                 |
+| `BLOB_HOSTNAME`         | Your Blob store's hostname, used to check image URLs before deleting them |
 
 ### 4. Database
 
@@ -107,13 +107,13 @@ The app is deployed on Vercel from the `main` branch. Every pull request gets it
 
 All route handlers live in `app/api/` and return JSON.
 
-| Method and path | Auth | Body | Responses |
-| --- | --- | --- | --- |
-| `POST /api/register` | None | `{ name, email, password }` | `201` created, `400` invalid input, `409` email already registered |
-| `GET /api/requests` | Signed in | None | `200` the requests you have sent, `401` not signed in |
-| `POST /api/requests` | Signed in | `{ itemId, startDate, dueDate, message? }` | `201` created, `400` invalid input, `401`, `404` item not found, `409` item unavailable or already requested, `422` your own item |
-| `POST /api/upload` | Signed in | Vercel Blob client upload | JPG, PNG, or WebP, up to 5 MB, saved under the signed-in user's folder |
-| `GET/POST /api/auth/*` | None | None | Auth.js sign-in and session endpoints |
+| Method and path        | Auth      | Body                                       | Responses                                                                                                                         |
+| ---------------------- | --------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/register`   | None      | `{ name, email, password }`                | `201` created, `400` invalid input, `409` email already registered                                                                |
+| `GET /api/requests`    | Signed in | None                                       | `200` the requests you have sent, `401` not signed in                                                                             |
+| `POST /api/requests`   | Signed in | `{ itemId, startDate, dueDate, message? }` | `201` created, `400` invalid input, `401`, `404` item not found, `409` item unavailable or already requested, `422` your own item |
+| `POST /api/upload`     | Signed in | Vercel Blob client upload                  | JPG, PNG, or WebP, up to 5 MB, saved under the signed-in user's folder                                                            |
+| `GET/POST /api/auth/*` | None      | None                                       | Auth.js sign-in and session endpoints                                                                                             |
 
 Example of the client → route handler → database flow: the borrow request form (`components/BorrowRequestForm.tsx`) sends `POST /api/requests`, which checks the signed-in user, validates the input, and saves the request with Neon (`lib/borrow-requests.ts`).
 
