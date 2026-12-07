@@ -3,9 +3,9 @@ import type { RequestStatus } from "@/lib/types";
 // Colors from the team's design system; each pair meets WCAG AA contrast.
 const STATUS_STYLES: Record<RequestStatus, { label: string; classes: string }> =
   {
-    pending: { label: "Pending", classes: "bg-amber-50 text-amber-700" },
-    approved: { label: "Approved", classes: "bg-green-50 text-green-700" },
-    declined: { label: "Declined", classes: "bg-red-50 text-red-700" },
+    pending: { label: "Pending", classes: "bg-amber-50 text-amber-900" },
+    approved: { label: "Approved", classes: "bg-green-50 text-green-900" },
+    declined: { label: "Declined", classes: "bg-red-50 text-red-800" },
     returned: { label: "Returned", classes: "bg-sky-50 text-sky-700" },
     cancelled: { label: "Cancelled", classes: "bg-stone-100 text-stone-600" },
   };

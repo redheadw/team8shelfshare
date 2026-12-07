@@ -82,7 +82,11 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md px-6 py-12">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto max-w-md px-6 py-12"
+    >
       <h1 className="text-3xl font-bold text-brand">Join ShelfShare</h1>
 
       <p className="mt-3 text-muted">
@@ -153,7 +157,7 @@ export default function RegisterPage() {
         {/* Screen readers announce changes inside an aria-live region. */}
         <div aria-live="polite" role="status">
           {formError && (
-            <p className="rounded-lg bg-red-50 px-3 py-2 text-red-700">
+            <p className="rounded-lg bg-red-50 px-3 py-2 text-red-800">
               {formError}
             </p>
           )}
@@ -181,7 +185,7 @@ export default function RegisterPage() {
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} className="mt-1 text-sm text-red-700">
+    <p id={id} className="mt-1 text-sm text-red-800">
       {message}
     </p>
   );

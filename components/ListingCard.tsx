@@ -19,7 +19,7 @@ export default function ListingCard({ item }: ListingCardProps) {
             className="object-contain p-2"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-gray-500">
+          <div className="flex h-full items-center justify-center text-gray-700">
             No image available
           </div>
         )}
@@ -40,8 +40,8 @@ export default function ListingCard({ item }: ListingCardProps) {
         <span
           className={`inline-block rounded-full px-3 py-1 text-sm font-medium ${
             item.isAvailable
-              ? "bg-green-100 text-green-800"
-              : "bg-red-100 text-red-800"
+              ? "bg-green-100 text-green-900"
+              : "bg-red-100 text-red-900"
           }`}
         >
           {item.isAvailable ? "Available" : "Unavailable"}

@@ -79,7 +79,11 @@ async function LoginForm({ searchParams }: LoginPageProps) {
   }
 
   return (
-    <main className="mx-auto max-w-md px-6 py-12">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto max-w-md px-6 py-12"
+    >
       <h1 className="text-3xl font-bold text-brand">Welcome to ShelfShare</h1>
 
       <p className="mt-3 text-muted">
@@ -116,7 +120,7 @@ async function LoginForm({ searchParams }: LoginPageProps) {
         </div>
 
         {error && (
-          <p role="alert" className="text-red-700">
+          <p role="alert" className="text-red-800">
             {error === "missing"
               ? "Enter your email and password."
               : "Invalid email or password."}

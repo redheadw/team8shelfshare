@@ -43,7 +43,7 @@ export default function DeleteListingButton({
             <button
               type="submit"
               disabled={isPending}
-              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg bg-red-800 px-4 py-2 text-sm font-semibold text-white hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isPending ? "Deleting..." : "Confirm delete"}
             </button>
@@ -53,7 +53,7 @@ export default function DeleteListingButton({
             type="button"
             disabled={isPending}
             onClick={() => setIsConfirming(false)}
-            className="rounded-lg border border-[#E7E5E4] px-4 py-2 text-sm font-semibold text-[#57534E] hover:bg-white disabled:opacity-50"
+            className="rounded-lg border border-[#E7E5E4] px-4 py-2 text-sm font-semibold text-ink hover:bg-white disabled:opacity-50"
           >
             Cancel
           </button>
@@ -72,7 +72,7 @@ export default function DeleteListingButton({
     <button
       type="button"
       onClick={() => setIsConfirming(true)}
-      className="mt-3 rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
+      className="mt-3 rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-800 hover:bg-red-50"
     >
       Delete Item
     </button>

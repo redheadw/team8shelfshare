@@ -92,13 +92,13 @@ export default function ListingForm({
         </fieldset>
 
         {isUploading && (
-          <p role="status" className="mt-3 text-sm text-[#047857]">
+          <p role="status" className="mt-3 text-sm text-brand">
             Please wait until the image upload finishes.
           </p>
         )}
 
         {isPending && (
-          <p role="status" className="mt-3 text-sm text-[#047857]">
+          <p role="status" className="mt-3 text-sm text-brand">
             Saving your listing...
           </p>
         )}

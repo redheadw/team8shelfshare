@@ -47,7 +47,7 @@ export default function RequestDecisionButtons({
                 value="approve"
                 disabled={isPending}
                 aria-label={`Approve ${borrowerName}'s request for ${itemTitle}`}
-                className={`${buttonBase} bg-green-700 text-white hover:bg-green-800`}
+                className={`${buttonBase} bg-green-800 text-white hover:bg-green-900`}
               >
                 Approve
               </button>
@@ -84,8 +84,8 @@ export default function RequestDecisionButtons({
           isPending
             ? "text-stone-600"
             : state?.ok
-              ? "text-green-700"
-              : "text-red-700"
+              ? "text-green-900"
+              : "text-red-800"
         }`}
       >
         {isPending ? "Saving…" : state?.message}

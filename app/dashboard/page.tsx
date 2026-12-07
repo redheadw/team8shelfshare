@@ -28,7 +28,11 @@ const PREVIEW_LIMIT = 3;
 
 export default function DashboardPage() {
   return (
-    <main id="main-content" className="flex-1 bg-stone-50 text-stone-900">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="flex-1 bg-stone-50 text-stone-900"
+    >
       <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-8 sm:px-6 md:py-12">
         <header>
           <h1 className="text-3xl font-extrabold md:text-4xl">Dashboard</h1>
@@ -127,7 +131,7 @@ function DashboardSection({
       <div className="mt-4 flex-1">{children}</div>
       <Link
         href={linkHref}
-        className="mt-4 inline-flex min-h-11 items-center self-start rounded-lg font-semibold text-emerald-700 underline-offset-4 hover:text-emerald-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+        className="mt-4 inline-flex min-h-11 items-center self-start rounded-lg font-semibold text-emerald-800 underline-offset-4 hover:text-emerald-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
       >
         {linkLabel}
       </Link>
@@ -159,7 +163,7 @@ async function MyItems() {
         You haven&apos;t listed anything to lend yet.{" "}
         <Link
           href="/dashboard/lending/new"
-          className="font-semibold text-emerald-700 underline underline-offset-4 hover:text-emerald-800"
+          className="font-semibold text-emerald-800 underline underline-offset-4 hover:text-emerald-900"
         >
           List your first item
         </Link>{" "}
@@ -253,7 +257,7 @@ async function ReceivedRequests() {
   return (
     <>
       {pendingCount > 0 && (
-        <p className="mb-3 text-sm font-semibold text-amber-700">
+        <p className="mb-3 text-sm font-semibold text-amber-900">
           {pendingCount === 1
             ? "1 request is waiting for your answer."
             : `${pendingCount} requests are waiting for your answer.`}
@@ -364,7 +368,7 @@ async function NotificationsPreview() {
                 {describeNotification(notification)}
               </p>
               {!notification.isRead && (
-                <span className="shrink-0 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700">
+                <span className="shrink-0 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-900">
                   New
                 </span>
               )}

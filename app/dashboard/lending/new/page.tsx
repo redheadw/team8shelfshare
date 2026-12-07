@@ -24,12 +24,12 @@ async function NewListingForm() {
       <div className="mb-8">
         <Link
           href="/dashboard/lending"
-          className="text-sm font-semibold text-[#047857] hover:text-[#065F46]"
+          className="text-sm font-semibold text-brand hover:text-brand-dark"
         >
           ← Back to My Items
         </Link>
 
-        <h1 className="mt-4 text-3xl font-bold text-[#065F46]">
+        <h1 className="mt-4 text-3xl font-bold text-brand-dark">
           Create Item
         </h1>
 
@@ -52,7 +52,7 @@ async function NewListingForm() {
             type="text"
             maxLength={120}
             required
-            className="mt-2 w-full rounded-lg border border-[#E7E5E4] p-3 focus:outline-2 focus:outline-[#047857]"
+            className="mt-2 w-full rounded-lg border border-[#E7E5E4] p-3 focus:outline-2 focus:outline-brand"
             placeholder="Example: Electric drill"
           />
         </div>
@@ -157,7 +157,7 @@ async function NewListingForm() {
 
           <button
             type="submit"
-            className="rounded-lg bg-[#047857] px-5 py-3 font-semibold text-white hover:bg-[#065F46]"
+            className="rounded-lg bg-brand px-5 py-3 font-semibold text-white hover:bg-brand-dark"
           >
             Create Item
           </button>
@@ -169,7 +169,7 @@ async function NewListingForm() {
 
 export default function NewListingPage() {
   return (
-    <main className="min-h-screen bg-[#FAFAF9] px-6 py-10">
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-[#FAFAF9] px-6 py-10">
       <Suspense
         fallback={
           <p className="mx-auto max-w-2xl p-8 text-[#57534E]">
