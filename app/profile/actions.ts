@@ -3,6 +3,7 @@
 import { auth } from "@/auth";
 import { sql } from "@/lib/db";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 export async function updateProfileBio(formData: FormData) {
   // Verify that the resident is signed in.
@@ -38,6 +39,8 @@ export async function updateProfileBio(formData: FormData) {
     throw new Error("Profile not found.");
   }
 
-  // Refresh the profile with the saved information.
+  // Refresh the profile with the saved information, then take the resident
+  // to their dashboard so it's clear the save worked.
   revalidatePath("/profile");
+  redirect("/dashboard");
 }
