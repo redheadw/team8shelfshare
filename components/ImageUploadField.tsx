@@ -119,19 +119,17 @@ export default function ImageUploadField({
       </p>
 
       {isUploading && (
-        <p role="status" className="mt-2 text-sm text-[#047857]">
+        <p role="status" className="mt-2 text-sm text-brand">
           Uploading image...
         </p>
       )}
 
       {imageUrl && !isUploading && (
-        <p className="mt-2 text-sm text-[#047857]">
-          Image uploaded successfully.
-        </p>
+        <p className="mt-2 text-sm text-brand">Image uploaded successfully.</p>
       )}
 
       {error && (
-        <p id="image-error" role="alert" className="mt-2 text-sm text-red-600">
+        <p id="image-error" role="alert" className="mt-2 text-sm text-red-800">
           {error}
         </p>
       )}
@@ -148,7 +146,7 @@ export default function ImageUploadField({
             type="button"
             disabled={isUploading}
             onClick={handleRemoveImage}
-            className="mt-2 text-sm font-semibold text-red-600 underline disabled:opacity-50"
+            className="mt-2 text-sm font-semibold text-red-800 underline disabled:opacity-50"
           >
             Remove image
           </button>

@@ -41,12 +41,12 @@ async function EditListingForm({
       <div className="mb-8">
         <Link
           href="/dashboard/lending"
-          className="text-sm font-semibold text-[#047857] hover:text-[#065F46]"
+          className="text-sm font-semibold text-brand hover:text-brand-dark"
         >
           ← Back to My Items
         </Link>
 
-        <h1 className="mt-4 text-3xl font-bold text-[#065F46]">Edit Item</h1>
+        <h1 className="mt-4 text-3xl font-bold text-brand-dark">Edit Item</h1>
 
         <p className="mt-2 text-[#57534E]">
           Update the details of the item you share with your neighbors.
@@ -68,7 +68,7 @@ async function EditListingForm({
             maxLength={120}
             required
             defaultValue={item.title}
-            className="mt-2 w-full rounded-lg border border-[#E7E5E4] p-3 focus:outline-2 focus:outline-[#047857]"
+            className="mt-2 w-full rounded-lg border border-[#E7E5E4] p-3 focus:outline-2 focus:outline-brand"
           />
         </div>
 
@@ -167,7 +167,7 @@ async function EditListingForm({
 
           <button
             type="submit"
-            className="rounded-lg bg-[#047857] px-5 py-3 font-semibold text-white hover:bg-[#065F46]"
+            className="rounded-lg bg-brand px-5 py-3 font-semibold text-white hover:bg-brand-dark"
           >
             Save Changes
           </button>
@@ -179,7 +179,11 @@ async function EditListingForm({
 
 export default function EditListingPage({ params }: EditListingPageProps) {
   return (
-    <main className="min-h-screen bg-[#FAFAF9] px-6 py-10">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="min-h-screen bg-[#FAFAF9] px-6 py-10"
+    >
       <Suspense
         fallback={
           <p className="mx-auto max-w-2xl p-8 text-[#57534E]">

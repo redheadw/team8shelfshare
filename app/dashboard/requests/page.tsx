@@ -24,7 +24,11 @@ export default function RequestsPage() {
   return (
     // Explicit light background and text color: the starter globals.css still
     // switches to dark mode, which would hide dark text (theme is issue #11).
-    <main className="flex-1 bg-stone-50 text-stone-900">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="flex-1 bg-stone-50 text-stone-900"
+    >
       <div className="mx-auto w-full max-w-6xl space-y-10 px-4 py-8 sm:px-6 md:py-12">
         <header>
           <h1 className="text-3xl font-extrabold text-stone-900 md:text-4xl">

@@ -39,7 +39,11 @@ async function ProfileContent() {
   const bio = String(users[0].bio ?? "");
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-12">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto max-w-2xl px-6 py-12"
+    >
       <h1 className="text-3xl font-bold text-brand">My ShelfShare Profile</h1>
 
       <p className="mt-3 text-muted">
@@ -140,7 +144,11 @@ export default function ProfilePage() {
   return (
     <Suspense
       fallback={
-        <main className="mx-auto max-w-2xl px-6 py-12">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto max-w-2xl px-6 py-12"
+        >
           <p className="text-muted">Loading your ShelfShare profile...</p>
         </main>
       }

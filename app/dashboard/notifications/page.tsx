@@ -14,7 +14,11 @@ export const metadata: Metadata = {
 // The heading is sent right away; the list streams in when the query finishes.
 export default function NotificationsPage() {
   return (
-    <main id="main-content" className="flex-1 bg-stone-50 text-stone-900">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="flex-1 bg-stone-50 text-stone-900"
+    >
       <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8 sm:px-6 md:py-12">
         <header>
           <h1 className="text-3xl font-extrabold md:text-4xl">Notifications</h1>
@@ -77,7 +81,7 @@ async function NotificationList() {
             <div className="flex items-start justify-between gap-3">
               <p>{describeNotification(notification)}</p>
               {!notification.isRead && (
-                <span className="shrink-0 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700">
+                <span className="shrink-0 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-900">
                   New
                 </span>
               )}

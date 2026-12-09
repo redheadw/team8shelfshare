@@ -187,7 +187,7 @@ export default function BorrowRequestForm({ items }: BorrowRequestFormProps) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="rounded-lg bg-emerald-700 px-4 py-2.5 font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+        className="rounded-lg bg-emerald-800 px-4 py-2.5 font-semibold text-white hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
       >
         {isSubmitting ? "Sending request…" : "Request to borrow"}
       </button>
@@ -195,12 +195,12 @@ export default function BorrowRequestForm({ items }: BorrowRequestFormProps) {
       {/* Screen readers announce changes inside an aria-live region. */}
       <div aria-live="polite" role="status">
         {status.kind === "success" && (
-          <p className="rounded-lg bg-green-50 px-3 py-2 text-green-700">
+          <p className="rounded-lg bg-green-50 px-3 py-2 text-green-900">
             {status.message}
           </p>
         )}
         {status.kind === "error" && (
-          <p className="rounded-lg bg-red-50 px-3 py-2 text-red-700">
+          <p className="rounded-lg bg-red-50 px-3 py-2 text-red-800">
             {status.message}
           </p>
         )}
@@ -212,7 +212,7 @@ export default function BorrowRequestForm({ items }: BorrowRequestFormProps) {
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} className="mt-1 text-sm text-red-700">
+    <p id={id} className="mt-1 text-sm text-red-800">
       {message}
     </p>
   );

@@ -231,7 +231,7 @@ export default function Home() {
             Be Part of Something Bigger
           </h2>
 
-          <p className="mt-5 text-lg leading-relaxed text-white/90">
+          <p className="mt-5 text-lg leading-relaxed text-white">
             Whether you have something to lend or something you need
             to borrow, ShelfShare brings our Lake Valley community
             together, one shared item at a time.

@@ -30,7 +30,7 @@ async function LendingContent() {
     <div className="mx-auto max-w-5xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-[#065F46]">My list of items</h1>
+          <h1 className="text-3xl font-bold text-brand-dark">My list of items</h1>
           <p className="mt-2 text-[#57534E]">
             Manage the items you share with your community.
           </p>
@@ -38,7 +38,7 @@ async function LendingContent() {
 
         <Link
           href="/dashboard/lending/new"
-          className="rounded-lg bg-[#047857] px-5 py-3 text-center font-semibold text-white hover:bg-[#065F46]"
+          className="rounded-lg bg-brand px-5 py-3 text-center font-semibold text-white hover:bg-brand-dark"
         >
           Create Item
         </Link>
@@ -76,7 +76,7 @@ async function LendingContent() {
                 <span
                   className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
                     item.isAvailable
-                      ? "bg-[#ECFDF5] text-[#065F46]"
+                      ? "bg-[#ECFDF5] text-brand-dark"
                       : "bg-stone-100 text-stone-600"
                   }`}
                 >
@@ -101,7 +101,7 @@ async function LendingContent() {
               <div className="mt-5 border-t border-[#E7E5E4] pt-4">
                 <Link
                   href={`/dashboard/lending/${item.id}/edit`}
-                  className="font-semibold text-[#047857] underline hover:text-[#065F46]"
+                  className="font-semibold text-brand underline hover:text-brand-dark"
                 >
                   Edit Item
                 </Link>
@@ -119,7 +119,7 @@ async function LendingContent() {
 // Suspense handles the asynchronous authentication and database queries.
 export default function LendingPage() {
   return (
-    <main className="min-h-screen bg-[#FAFAF9] px-6 py-10">
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-[#FAFAF9] px-6 py-10">
       <Suspense
         fallback={
           <p className="mx-auto max-w-5xl p-8 text-[#57534E]">
